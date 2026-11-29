@@ -70,6 +70,57 @@ footer{background:radial-gradient(circle at 50% 0%,#38202a,#171719 58%)}
 @media(max-width:750px){.hero{min-height:285px;border-radius:23px;background-position:58% center}.hero-content{padding:26px}.product-image-wrap{height:165px}.product-info{padding:12px}}
 @media(max-width:430px){.hero{min-height:260px}.hero h1{font-size:28px}.product-image-wrap{height:145px}.trust-item{border-radius:15px;padding:12px 7px}}
 
+
+/* Pro Max polish: clearer hierarchy, mobile-first spacing, accessible focus */
+:root{--focus-ring:0 0 0 3px rgba(210,13,50,.2)}
+:where(button,a,input,select,textarea):focus-visible{outline:0;box-shadow:var(--focus-ring);border-color:var(--red)}
+.top-strip{font-size:12px;padding:9px 12px}
+.nav{min-height:68px}
+.brand-mark{flex:0 0 45px}
+.hero{isolation:isolate}
+.hero-content{max-width:680px}
+.hero-link{align-items:center;gap:8px}
+.trust-row{margin-bottom:28px}
+.trust-item{border-color:#ececf1}
+.section-title{gap:12px}
+.section-title h2{line-height:1.5}
+.menu-tools{position:relative}
+.categories{scroll-snap-type:x proximity}
+.category-btn{scroll-snap-align:start}
+.product-card{position:relative}
+.product-image-wrap{background:linear-gradient(135deg,#f0f0f3,#e6e6eb)}
+.product-info h3{line-height:1.65}
+.product-description{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:3.6em}
+.add-btn{white-space:nowrap}
+.cart-bar{bottom:max(14px,env(safe-area-inset-bottom));}
+.overlay{padding-bottom:env(safe-area-inset-bottom)}
+.modal{padding-bottom:max(20px,env(safe-area-inset-bottom))}
+@media(max-width:750px){
+ .container{width:min(100% - 24px,1160px)}
+ .hero{margin-top:14px}
+ .trust-row{gap:8px;margin:13px auto 25px}
+ .trust-item{padding:12px 6px}
+ .section-title{margin:27px 0 12px}
+ .featured-grid,.products-grid{gap:10px}
+ .product-card{border-radius:17px}
+ .product-image-wrap{height:clamp(132px,39vw,178px)}
+ .product-info{padding:11px}
+ .product-bottom{align-items:flex-end}
+ .price{font-size:13px}
+ .add-btn{padding:9px 10px}
+ .menu-tools{padding:12px}
+ .categories{margin-inline:-2px}
+}
+@media(max-width:380px){
+ .nav-actions{gap:5px}
+ .nav-btn{padding:8px 8px}
+ .brand{gap:7px}
+ .brand-mark{width:39px;height:39px;flex-basis:39px}
+ .brand-name{font-size:12px}
+ .product-bottom{flex-direction:column;align-items:stretch}
+ .add-btn{width:100%}
+}
+
 </style>
 </head>
 <body>
