@@ -1,0 +1,22 @@
+{
+  "id": "./",
+  "name": "Fresh Chicken | فريش تشيكن",
+  "short_name": "Fresh Chicken",
+  "description": "منيو فريش تشيكن الإلكتروني",
+  "lang": "ar-IQ",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f5f5f7",
+  "theme_color": "#c8102e",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
