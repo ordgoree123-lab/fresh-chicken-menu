@@ -121,13 +121,46 @@ footer{background:radial-gradient(circle at 50% 0%,#38202a,#171719 58%)}
  .add-btn{width:100%}
 }
 
+
+/* Day / Night appearance */
+html[data-theme="dark"]{
+ color-scheme:dark;
+ --ink:#f3f3f6;--muted:#b4b4c0;--bg:#111115;--line:#303039;--white:#1c1c22;
+ --shadow:0 14px 38px rgba(0,0,0,.28);--deep:0 26px 65px rgba(0,0,0,.48);
+}
+html[data-theme="dark"] body{background:radial-gradient(ellipse at 8% 8%,rgba(210,13,50,.10),transparent 28rem),linear-gradient(180deg,#151519,#101014);color:var(--ink)}
+html[data-theme="dark"] header{background:rgba(25,25,31,.9);border-color:var(--line)}
+html[data-theme="dark"] .call-btn,
+html[data-theme="dark"] .trust-item,
+html[data-theme="dark"] .product-card,
+html[data-theme="dark"] .menu-tools,
+html[data-theme="dark"] #loadMessage,
+html[data-theme="dark"] .empty-state,
+html[data-theme="dark"] .modal{background:#1c1c22;color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] .field{background:#25252d;color:var(--ink);border-color:#3b3b46}
+html[data-theme="dark"] .category-btn{background:#25252d;color:#d7d7df;border-color:#383842}
+html[data-theme="dark"] .category-btn.active,
+html[data-theme="dark"] .category-btn:hover{background:var(--red);color:#fff;border-color:var(--red)}
+html[data-theme="dark"] .product-bottom{border-color:var(--line)}
+html[data-theme="dark"] .addon-option,
+html[data-theme="dark"] .method-option{background:#25252d;color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] .close-btn,
+html[data-theme="dark"] .qty-control button,
+html[data-theme="dark"] .cart-line-actions button{background:#303039;color:var(--ink)}
+html[data-theme="dark"] .cart-summary{background:#25252d;border-color:var(--line)}
+html[data-theme="dark"] .summary-total{border-color:var(--line)}
+html[data-theme="dark"] .success-panel{background:#173323;border-color:#285a3b;color:#e5f7e9}
+html[data-theme="dark"] .install-btn{background:#38232a;color:#ffb9c7;border-color:#63303d}
+html[data-theme="dark"] .old-price{color:#aaa}
+@media(max-width:430px){#themeToggle{padding:8px 9px}}
+
 </style>
 </head>
 <body>
 <div class="top-strip">🍗 أهلاً بكم في Fresh Chicken — طعم يستحق التجربة</div>
 <header><div class="container nav">
   <div class="brand"><div class="brand-mark">🍗</div><div class="brand-name">Fresh Chicken<small>فريش تشيكن</small></div></div>
-  <div class="nav-actions"><button id="installAppButton" class="nav-btn install-btn" type="button" hidden>⬇ تثبيت</button><a class="nav-btn call-btn" href="tel:07744888803">📞 اتصال</a><button class="nav-btn cart-btn" onclick="openCart()">🛒 السلة <span id="navCartCount">0</span></button></div>
+  <div class="nav-actions"><button id="themeToggle" class="nav-btn call-btn" type="button" aria-label="تبديل المظهر" title="تبديل المظهر">🌙 ليلي</button><button id="installAppButton" class="nav-btn install-btn" type="button" hidden>⬇ تثبيت</button><a class="nav-btn call-btn" href="tel:07744888803">📞 اتصال</a><button class="nav-btn cart-btn" onclick="openCart()">🛒 السلة <span id="navCartCount">0</span></button></div>
 </div></header>
 <main class="container">
   <section class="hero"><div class="hero-content"><span class="hero-tag">✦ FRESH CHICKEN&nbsp; | &nbsp;طازج يومياً</span><h1>قرمشة تحبها<br>وطعم يرجعك إلنا 🍗</h1><p>اكتشف وجباتنا الطازجة، اختر إضافاتك المفضلة، واطلب بسهولة من هاتفك.</p><a class="hero-link" href="#menu">تصفح المنيو الآن ←</a></div></section>
@@ -220,6 +253,25 @@ function validateOrder(){const name=document.getElementById("customerName").valu
 async function sendOrder(){if(isSendingOrder)return;const message=document.getElementById("orderMessage"),button=document.getElementById("sendOrderButton"),validation=validateOrder();if(validation){message.textContent=validation;return}if(!db){message.textContent="الاتصال بقاعدة البيانات غير متاح حالياً.";return}const customerName=document.getElementById("customerName").value.trim(),customerPhone=document.getElementById("customerPhone").value.trim(),customerAddress=document.getElementById("customerAddress").value.trim(),notes=document.getElementById("orderNotes").value.trim(),deliveryMethod=document.querySelector('input[name="deliveryMethod"]:checked')?.value||"pickup";const items=cart.map(i=>({productId:i.productId,name:i.name,basePrice:i.basePrice,optionsText:i.optionsText,optionsTotal:i.optionsTotal,price:i.price,quantity:i.quantity,subtotal:i.price*i.quantity})),total=items.reduce((s,i)=>s+i.subtotal,0);const orderData={customerName,customerPhone,customerAddress:deliveryMethod==="delivery"?customerAddress:"",notes,deliveryMethod,deliveryFee:0,items,subtotal:total,total,status:"new",createdAt:firebase.firestore.FieldValue.serverTimestamp()};isSendingOrder=true;button.disabled=true;button.textContent="جارٍ إرسال الطلب...";message.textContent="يرجى الانتظار، جارٍ حفظ طلبك...";try{const ref=await db.collection("orders").add(orderData),orderNumber=ref.id.slice(-8).toUpperCase();try{await ref.update({orderNumber})}catch(e){console.warn("Order number update failed",e)}const saved={...orderData,orderNumber},url="https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(buildWhatsAppMessage(saved));document.getElementById("successText").textContent="تم حفظ طلبك بنجاح. رقم الطلب: "+orderNumber;document.getElementById("whatsappLink").href=url;closeCart();document.getElementById("successOverlay").classList.add("open");cart=[];updateCart();["customerName","customerPhone","customerAddress","orderNotes"].forEach(id=>document.getElementById(id).value="");document.querySelector('input[name="deliveryMethod"][value="pickup"]').checked=true;updateDeliveryFields();message.textContent=""}catch(e){console.error("Save order error:",e);message.textContent="تعذر حفظ الطلب. تحقق من الإنترنت وصلاحيات Firestore ثم حاول مرة أخرى."}finally{isSendingOrder=false;button.disabled=false;button.textContent="تأكيد الطلب"}}
 function finishOrder(){document.getElementById("successOverlay").classList.remove("open");document.getElementById("cartOverlay").classList.remove("open");document.getElementById("orderMessage").textContent="";window.scrollTo({top:0,behavior:"smooth"})}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){document.querySelectorAll(".overlay.open").forEach(x=>x.classList.remove("open"));document.getElementById("imageLightbox").classList.remove("open")}});
+
+function applyTheme(theme){
+  const selected=theme==="dark"?"dark":"light";
+  document.documentElement.setAttribute("data-theme",selected);
+  const button=document.getElementById("themeToggle");
+  if(button){button.textContent=selected==="dark"?"☀️ نهاري":"🌙 ليلي";button.setAttribute("aria-label",selected==="dark"?"التبديل إلى المظهر النهاري":"التبديل إلى المظهر الليلي");button.title=button.getAttribute("aria-label");}
+  const meta=document.querySelector('meta[name="theme-color"]');
+  if(meta)meta.setAttribute("content",selected==="dark"?"#151519":"#c8102e");
+}
+function setupTheme(){
+  let saved=null;try{saved=localStorage.getItem("freshChickenTheme")}catch(e){}
+  applyTheme(saved==="dark"?"dark":"light");
+  const button=document.getElementById("themeToggle");
+  if(button)button.addEventListener("click",()=>{
+    const next=document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark";
+    applyTheme(next);try{localStorage.setItem("freshChickenTheme",next)}catch(e){}
+  });
+}
+
 let deferredInstallPrompt=null;
 function setupPWA(){
   const installButton=document.getElementById("installAppButton");
@@ -237,7 +289,7 @@ function setupPWA(){
   });
   window.addEventListener("appinstalled",()=>{deferredInstallPrompt=null;installButton.hidden=true;});
 }
-document.addEventListener("DOMContentLoaded",()=>{loadCartFromStorage();updateDeliveryFields();updateCart();initFreshChickenApp();setupPWA();});
+document.addEventListener("DOMContentLoaded",()=>{loadCartFromStorage();updateDeliveryFields();updateCart();initFreshChickenApp();setupPWA();setupTheme();});
 </script>
 </body>
 </html>
