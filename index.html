@@ -162,6 +162,25 @@ html[data-theme="dark"] .install-btn{background:#38232a;color:#ffb9c7;border-col
 html[data-theme="dark"] .old-price{color:#aaa}
 @media(max-width:430px){#themeToggle{padding:8px 9px}}
 
+
+/* Temporary New Year celebration: Baghdad time, 31 Dec 2026 through 1 Jan 2027 */
+.newyear-banner{display:none;position:relative;overflow:hidden;margin:18px auto 0;padding:18px 16px;border:1px solid rgba(220,174,76,.55);border-radius:20px;background:radial-gradient(circle at 15% 20%,rgba(255,220,120,.18),transparent 35%),linear-gradient(120deg,#17151b,#3a101c 55%,#17151b);color:#fff;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.18)}
+.newyear-banner.is-active{display:block;animation:ny-enter .65s ease both}
+.newyear-banner:before,.newyear-banner:after{content:"✦  ✧  ✦  ✧  ✦";position:absolute;color:#f5d78a;opacity:.65;letter-spacing:13px;white-space:nowrap;animation:ny-drift 9s linear infinite}
+.newyear-banner:before{top:8px;left:-10px}.newyear-banner:after{bottom:8px;right:-10px;animation-direction:reverse}
+.newyear-title{font-size:clamp(20px,5vw,30px);font-weight:900;margin:2px 0 6px;color:#ffe5a3}
+.newyear-subtitle{margin:0 auto 10px;color:#fff1d4;font-size:14px}
+.newyear-countdown{display:flex;justify-content:center;gap:8px;direction:rtl;flex-wrap:wrap}
+.newyear-time{min-width:57px;padding:7px 9px;border-radius:12px;background:rgba(255,255,255,.11);border:1px solid rgba(255,226,160,.25)}
+.newyear-time b{display:block;font-size:20px;color:#ffe4a0;font-variant-numeric:tabular-nums}
+.newyear-time small{font-size:10px;color:#f9e9c9}
+.newyear-close{position:absolute;top:7px;left:9px;width:28px;height:28px;border:0;border-radius:50%;background:rgba(255,255,255,.13);color:#fff;font-size:19px;cursor:pointer}
+.newyear-spark{display:inline-block;animation:ny-twinkle 1.8s ease-in-out infinite}
+@keyframes ny-enter{from{opacity:0;transform:translateY(-9px)}to{opacity:1;transform:translateY(0)}}
+@keyframes ny-drift{from{transform:translateX(-15px)}to{transform:translateX(35px)}}
+@keyframes ny-twinkle{50%{opacity:.35;transform:scale(.8)}}
+@media(prefers-reduced-motion:reduce){.newyear-banner.is-active,.newyear-banner:before,.newyear-banner:after,.newyear-spark{animation:none}}
+
 </style>
 </head>
 <body>
@@ -170,6 +189,17 @@ html[data-theme="dark"] .old-price{color:#aaa}
   <div class="brand"><div class="brand-mark">🍗</div><div class="brand-name">Fresh Chicken<small>فريش تشيكن</small></div></div>
   <div class="nav-actions"><button id="themeToggle" class="nav-btn call-btn" type="button" aria-label="تبديل المظهر" title="تبديل المظهر">🌙 ليلي</button><button id="installAppButton" class="nav-btn install-btn" type="button" hidden>⬇ تثبيت</button><a class="nav-btn call-btn" href="tel:07744888803">📞 اتصال</a><button class="nav-btn cart-btn" onclick="openCart()">🛒 السلة <span id="navCartCount">0</span></button></div>
 </div></header>
+<section id="newYearEvent" class="newyear-banner" aria-label="احتفال العام الجديد">
+  <button class="newyear-close" type="button" id="closeNewYearEvent" aria-label="إغلاق الفعالية">×</button>
+  <div class="newyear-title"><span class="newyear-spark">✦</span> Fresh Chicken <span class="newyear-spark">✦</span></div>
+  <p class="newyear-subtitle" id="newYearMessage">نستقبل 2027 معكم بأطيب الأمنيات 🎉</p>
+  <div class="newyear-countdown" id="newYearCountdown" aria-live="polite">
+    <div class="newyear-time"><b id="nyDays">00</b><small>يوم</small></div>
+    <div class="newyear-time"><b id="nyHours">00</b><small>ساعة</small></div>
+    <div class="newyear-time"><b id="nyMinutes">00</b><small>دقيقة</small></div>
+    <div class="newyear-time"><b id="nySeconds">00</b><small>ثانية</small></div>
+  </div>
+</section>
 <main class="container">
   <section class="hero"><div class="hero-content"><span class="hero-tag">✦ FRESH CHICKEN&nbsp; | &nbsp;طازج يومياً</span><h1>قرمشة تحبها<br>وطعم يرجعك إلنا 🍗</h1><p>اكتشف وجباتنا الطازجة، اختر إضافاتك المفضلة، واطلب بسهولة من هاتفك.</p><a class="hero-link" href="#menu">تصفح المنيو الآن ←</a></div></section>
   <section class="trust-row"><div class="trust-item"><span>🍗</span>وجبات متنوعة</div><div class="trust-item"><span>⚡</span>طلب سريع وسهل</div><div class="trust-item"><span>❤️</span>نهتم برضاكم</div></section>
@@ -281,6 +311,45 @@ function setupTheme(){
   });
 }
 
+
+// Temporary New Year event. Dates use Iraq (Baghdad) UTC+03:00.
+// Starts 31 Dec 2026 00:00 and is removed after 1 Jan 2027 ends.
+function setupNewYearEvent(){
+  const start=Date.parse("2026-12-31T00:00:00+03:00");
+  const newYear=Date.parse("2027-01-01T00:00:00+03:00");
+  const end=Date.parse("2027-01-02T00:00:00+03:00");
+  const panel=document.getElementById("newYearEvent");
+  if(!panel)return;
+  const message=document.getElementById("newYearMessage");
+  const countdown=document.getElementById("newYearCountdown");
+  let dismissed=false;
+  const close=document.getElementById("closeNewYearEvent");
+  close.addEventListener("click",()=>{dismissed=true;panel.classList.remove("is-active")});
+  function tick(){
+    const now=Date.now();
+    if(now<start||now>=end){panel.classList.remove("is-active");return}
+    if(dismissed)return;
+    panel.classList.add("is-active");
+    if(now<newYear){
+      message.textContent="العد التنازلي لاستقبال عام 2027 🎉";
+      let left=Math.max(0,newYear-now);
+      const days=Math.floor(left/86400000);left%=86400000;
+      const hours=Math.floor(left/3600000);left%=3600000;
+      const minutes=Math.floor(left/60000);left%=60000;
+      const seconds=Math.floor(left/1000);
+      document.getElementById("nyDays").textContent=String(days).padStart(2,"0");
+      document.getElementById("nyHours").textContent=String(hours).padStart(2,"0");
+      document.getElementById("nyMinutes").textContent=String(minutes).padStart(2,"0");
+      document.getElementById("nySeconds").textContent=String(seconds).padStart(2,"0");
+    }else{
+      message.textContent="كل عام وأنتم بخير! سنة سعيدة من Fresh Chicken 🎆";
+      countdown.hidden=true;
+    }
+  }
+  tick();
+  window.setInterval(tick,1000);
+}
+
 let deferredInstallPrompt=null;
 function setupPWA(){
   const installButton=document.getElementById("installAppButton");
@@ -298,7 +367,7 @@ function setupPWA(){
   });
   window.addEventListener("appinstalled",()=>{deferredInstallPrompt=null;installButton.hidden=true;});
 }
-document.addEventListener("DOMContentLoaded",()=>{loadCartFromStorage();updateDeliveryFields();updateCart();initFreshChickenApp();setupPWA();setupTheme();});
+document.addEventListener("DOMContentLoaded",()=>{loadCartFromStorage();updateDeliveryFields();updateCart();initFreshChickenApp();setupPWA();setupTheme();setupNewYearEvent();});
 </script>
 </body>
 </html>
